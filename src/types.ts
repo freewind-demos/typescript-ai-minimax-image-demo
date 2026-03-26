@@ -10,7 +10,7 @@ export interface ImageRequest {
   prompt: string;
   aspect_ratio?: '1:1' | '16:9' | '4:3' | '3:2' | '2:3' | '3:4' | '9:16' | '21:9';
   resolution?: '720P' | '1080P' | '2K';
-  num_images?: number; // 1-9
+  n?: number; // 1-9, number of images to generate
   width?: number; // 512-2048, must be divisible by 8
   height?: number; // 512-2048, must be divisible by 8
 }

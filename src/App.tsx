@@ -94,21 +94,21 @@ export default function App() {
       prompt: prompt.trim(),
       width: currentSize.width,
       height: currentSize.height,
-      num_images: numImages,
+      n: numImages,
     }
 
     try {
       const result = await generateImage(config, request)
 
-      if (result.taskId && !result.imageUrl) {
+      if (result.taskId && result.imageUrls.length === 0) {
         setPolling(true)
         // Poll for result
         const pollInterval = setInterval(async () => {
           try {
             const pollResult = await queryImageTask(config, result.taskId!)
-            if (pollResult.imageUrl) {
+            if (pollResult.imageUrls.length > 0) {
               clearInterval(pollInterval)
-              setImageUrls([pollResult.imageUrl])
+              setImageUrls(pollResult.imageUrls)
               setPolling(false)
             }
           } catch {
@@ -124,8 +124,8 @@ export default function App() {
             setPolling(false)
           }
         }, 60000)
-      } else if (result.imageUrl) {
-        setImageUrls([result.imageUrl])
+      } else if (result.imageUrls.length > 0) {
+        setImageUrls(result.imageUrls)
       } else {
         setError('未返回图片数据')
       }
@@ -326,25 +326,29 @@ export default function App() {
 
             {imageUrls.length > 0 && (
               <Form.Item label="生成的图片">
-                <Space direction="vertical" style={{ width: '100%' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
                   {imageUrls.map((url, index) => (
-                    <div key={index}>
+                    <div key={index} style={{ textAlign: 'center' }}>
                       <Image
                         src={url}
-                        style={{ maxWidth: '100%' }}
+                        width={150}
+                        style={{ borderRadius: 8 }}
                       />
-                      <Button
-                        type="link"
-                        icon={<DownloadOutlined />}
-                        href={url}
-                        download="minimax-image.png"
-                        target="_blank"
-                      >
-                        下载
-                      </Button>
+                      <div>
+                        <Button
+                          type="link"
+                          icon={<DownloadOutlined />}
+                          href={url}
+                          download={`minimax-image-${index + 1}.png`}
+                          target="_blank"
+                          size="small"
+                        >
+                          下载
+                        </Button>
+                      </div>
                     </div>
                   ))}
-                </Space>
+                </div>
               </Form.Item>
             )}
 

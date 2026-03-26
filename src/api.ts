@@ -3,7 +3,7 @@ import type { ImageConfig, ImageRequest } from './types';
 const DEFAULT_BASE_URL = 'https://api.minimaxi.com/v1/image_generation';
 
 export interface GenerateImageResult {
-  imageUrl: string;
+  imageUrls: string[];
   taskId?: string;
 }
 
@@ -36,25 +36,24 @@ export async function generateImage(
   // For async API, return task_id
   if (data.task_id) {
     return {
-      imageUrl: '', // Will be fetched later via task_id
+      imageUrls: [], // Will be fetched later via task_id
       taskId: data.task_id,
     };
   }
 
   // For sync API with direct image URL
-  if (data.data?.image_urls?.[0]) {
+  if (data.data?.image_urls?.length) {
     return {
-      imageUrl: data.data.image_urls[0],
+      imageUrls: data.data.image_urls,
       taskId: data.task_id,
     };
   }
 
   // For sync API with base64 image
-  if (data.data?.images?.[0]) {
-    const base64 = data.data.images[0];
-    const imageUrl = `data:image/png;base64,${base64}`;
+  if (data.data?.images?.length) {
+    const imageUrls = data.data.images.map((base64: string) => `data:image/png;base64,${base64}`);
     return {
-      imageUrl,
+      imageUrls,
       taskId: data.task_id,
     };
   }
@@ -87,18 +86,17 @@ export async function queryImageTask(
     throw new Error(`Query Error: ${data.base_resp?.status_msg || 'Unknown error'}`);
   }
 
-  if (data.data?.image_urls?.[0]) {
+  if (data.data?.image_urls?.length) {
     return {
-      imageUrl: data.data.image_urls[0],
+      imageUrls: data.data.image_urls,
       taskId,
     };
   }
 
-  if (data.data?.images?.[0]) {
-    const base64 = data.data.images[0];
-    const imageUrl = `data:image/png;base64,${base64}`;
+  if (data.data?.images?.length) {
+    const imageUrls = data.data.images.map((base64: string) => `data:image/png;base64,${base64}`);
     return {
-      imageUrl,
+      imageUrls,
       taskId,
     };
   }
